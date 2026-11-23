@@ -20,9 +20,7 @@
                 </select>
             </label>
             
-            <label>Tiempo (min)
-                <input type="number" name="tiempo_preparacion" min="1" required>
-            </label>
+            <?php require __DIR__ . '/_tiempo.php'; ?>
             
             <label>Dificultad
                 <select name="dificultad">

@@ -1,6 +1,6 @@
 /* ============================================================
    public/css/recetas.css
-   Estilos para los formularios POST de eliminación de recetas.
+   Estilos para recetas: botón de eliminación y campo de tiempo.
    El botón debe verse igual que los enlaces de acciones.
    ============================================================ */
 
@@ -40,4 +40,47 @@
     justify-content: center;
     font-family: inherit;
     cursor: pointer;
+}
+
+/* ---------- Tiempo de preparación ---------- */
+.tiempo-control {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: var(--text-main);
+}
+
+.tiempo-fila {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 130px;
+    gap: 0.6rem;
+}
+
+.tiempo-fila input,
+.tiempo-fila select {
+    min-width: 0;
+}
+
+.tiempo-equivalente {
+    margin: 0.1rem 0 0;
+    font-size: 0.82rem;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--text-muted);
+}
+
+.tiempo-equivalente strong { color: var(--primary-hover); }
+
+.tiempo-equivalente.is-invalido,
+.tiempo-equivalente.is-invalido strong { color: var(--error); }
+
+.tiempo-equivalente:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+@media (max-width: 520px) {
+    .tiempo-fila { grid-template-columns: 1fr; }
 }

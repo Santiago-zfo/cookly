@@ -153,7 +153,9 @@
                 <ol class="mu-pasos">
                     <li><strong>Título:</strong> escribe el nombre del plato, por ejemplo «Arroz con pollo».</li>
                     <li><strong>Categoría:</strong> elige la opción que mejor encaje, como Desayunos o Postres.</li>
-                    <li><strong>Tiempo (min):</strong> escribe cuántos minutos tarda en prepararse. Debe ser al menos 1.</li>
+                    <li><strong>Tiempo de preparación:</strong> escribe la cantidad y elige la unidad: <strong>Minutos</strong>,
+                        <strong>Horas</strong>, <strong>Días</strong> o <strong>Semanas</strong>. Justo debajo verás el
+                        equivalente en minutos; por ejemplo, «2 Horas» mostrará «Equivale a 120 minutos».</li>
                     <li><strong>Dificultad:</strong> elige Fácil, Media o Difícil.</li>
                     <li><strong>Porciones:</strong> indica para cuántas personas es la receta.</li>
                     <li><strong>Imagen:</strong> puedes elegir una foto desde tu equipo o pegar un enlace a una imagen.
@@ -190,7 +192,7 @@
                 <figure class="mu-imagen">
                     <img src="<?= cookly_asset('IMG/manual/nueva-receta.jpg') ?>"
                          alt="Pantalla para crear una receta nueva" width="1440" height="900" loading="lazy">
-                    <figcaption>Pantalla de nueva receta: rellena los datos, añade ingredientes y pulsa Guardar.</figcaption>
+                    <figcaption>Pantalla de nueva receta: elige la unidad del tiempo, rellena los datos, añade ingredientes y pulsa Guardar.</figcaption>
                 </figure>
             </section>
 
@@ -206,7 +208,7 @@
                         todos, la etiqueta de revisión.</li>
                     <li>El <strong>título</strong> del plato.</li>
                     <li>La <strong>foto</strong>, si la receta la tiene.</li>
-                    <li>El nombre de quien la publicó, los <strong>minutos</strong> y las <strong>porciones</strong>.</li>
+                    <li>El nombre de quien la publicó, el <strong>tiempo en minutos</strong> y las <strong>porciones</strong>.</li>
                     <li>La <strong>descripción</strong>.</li>
                     <li>La lista de <strong>Ingredientes</strong> con sus cantidades.</li>
                     <li>La <strong>Preparación</strong>, con los pasos tal como los escribió la persona autora.</li>

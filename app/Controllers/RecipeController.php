@@ -49,47 +49,70 @@ final class RecipeController extends Controller
 
         $categorias = listar_categorias();
         $error = '';
+        $tiempoCantidad = 1;
+        $tiempoUnidad = 'minuto';
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $tiempoCantidad = $_POST['tiempo_cantidad'] ?? 1;
+            $tiempoUnidad = $_POST['tiempo_unidad'] ?? 'minuto';
+
+            if (!is_scalar($tiempoCantidad) || is_bool($tiempoCantidad)) {
+                $tiempoCantidad = 1;
+            }
+            if (!is_string($tiempoUnidad)) {
+                $tiempoUnidad = 'minuto';
+            }
+
             if (!csrf_valid($_POST['_csrf'] ?? null)) {
                 $error = self::ERROR_CSRF;
             } else {
-                $ings = [];
-                if (!empty($_POST['ing_nombre'])) {
-                    foreach ($_POST['ing_nombre'] as $i => $nombre) {
-                        if (trim($nombre) === '') continue;
+                $minutos = convertir_tiempo_preparacion($tiempoCantidad, $tiempoUnidad);
 
-                        $cantidad = trim($_POST['ing_cantidad'][$i]);
-                        if ($cantidad === '' || (float) $cantidad <= 0) {
-                            $cantidad = 1;
-                        }
-
-                        $ings[] = [
-                            'nombre'        => $nombre,
-                            'cantidad'      => (float) $cantidad,
-                            'unidad_medida' => $_POST['ing_unidad'][$i]
-                        ];
-                    }
-                }
-
-                $datos = $_POST;
-                if (!isset($datos['estado'])) {
-                    $datos['estado'] = 'Pendiente';
-                }
-
-                if (guardar_receta($datos, $ings)) {
-                    set_flash_message('exito', '¡Receta creada con éxito! Está pendiente de aprobación.');
-                    $this->redirect($this->pagina('index.php'));
+                if ($minutos === null) {
+                    $error = 'Indica un tiempo de preparación válido: escribe una cantidad mayor que 0 y elige una unidad. El máximo permitido es un año.';
                 } else {
-                    $error = 'Error al guardar la receta.';
+                    $ings = [];
+                    if (!empty($_POST['ing_nombre'])) {
+                        foreach ($_POST['ing_nombre'] as $i => $nombre) {
+                            if (trim($nombre) === '') continue;
+
+                            $cantidad = trim($_POST['ing_cantidad'][$i]);
+                            if ($cantidad === '' || (float) $cantidad <= 0) {
+                                $cantidad = 1;
+                            }
+
+                            $ings[] = [
+                                'nombre'        => $nombre,
+                                'cantidad'      => (float) $cantidad,
+                                'unidad_medida' => $_POST['ing_unidad'][$i]
+                            ];
+                        }
+                    }
+
+                    $datos = $_POST;
+                    $datos['tiempo_preparacion'] = $minutos;
+                    $datos['estado'] = 'Pendiente';
+
+                    if (guardar_receta($datos, $ings)) {
+                        set_flash_message('exito', '¡Receta creada con éxito! Está pendiente de aprobación.');
+                        $this->redirect($this->pagina('index.php'));
+                    } else {
+                        $error = 'Error al guardar la receta.';
+                    }
                 }
             }
         }
 
         $this->render('recipes/crear', [
-            'categorias' => $categorias,
-            'error'      => $error,
-        ], ['titulo' => 'Nueva receta']);
+            'categorias'     => $categorias,
+            'error'          => $error,
+            'tiempoCantidad' => $tiempoCantidad,
+            'tiempoUnidad'   => $tiempoUnidad,
+            'tiempoMinutos'  => convertir_tiempo_preparacion($tiempoCantidad, $tiempoUnidad) ?? 1,
+        ], [
+            'titulo'  => 'Nueva receta',
+            'estilos' => ['public/css/recetas.css'],
+        ]);
     }
 
     /** receta_detalle.php */
@@ -135,43 +158,72 @@ final class RecipeController extends Controller
         $ings_db = obtener_ingredientes_receta($id);
         $error = '';
 
+        $tiempoInicial = desglosar_tiempo_preparacion($receta['tiempo_preparacion']);
+        $tiempoCantidad = $tiempoInicial['cantidad'];
+        $tiempoUnidad = $tiempoInicial['unidad'];
+
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $tiempoCantidad = $_POST['tiempo_cantidad'] ?? 1;
+            $tiempoUnidad = $_POST['tiempo_unidad'] ?? 'minuto';
+
+            if (!is_scalar($tiempoCantidad) || is_bool($tiempoCantidad)) {
+                $tiempoCantidad = 1;
+            }
+            if (!is_string($tiempoUnidad)) {
+                $tiempoUnidad = 'minuto';
+            }
+
             if (!csrf_valid($_POST['_csrf'] ?? null)) {
                 $error = self::ERROR_CSRF;
             } else {
-                $ings = [];
-                if (!empty($_POST['ing_nombre'])) {
-                    foreach ($_POST['ing_nombre'] as $i => $nombre) {
-                        if (trim($nombre) === '') continue;
+                $minutos = convertir_tiempo_preparacion($tiempoCantidad, $tiempoUnidad);
 
-                        $cantidad = trim($_POST['ing_cantidad'][$i]);
-                        if ($cantidad === '' || (float) $cantidad <= 0) {
-                            $cantidad = 1;
-                        }
-
-                        $ings[] = [
-                            'nombre'        => $nombre,
-                            'cantidad'      => (float) $cantidad,
-                            'unidad_medida' => $_POST['ing_unidad'][$i]
-                        ];
-                    }
-                }
-
-                if (guardar_receta($_POST, $ings, $id)) {
-                    set_flash_message('exito', '¡Receta actualizada! Ha vuelto a estado Pendiente para revisión.');
-                    $this->redirect($this->pagina('index.php'));
+                if ($minutos === null) {
+                    $error = 'Indica un tiempo de preparación válido: escribe una cantidad mayor que 0 y elige una unidad. El máximo permitido es un año.';
                 } else {
-                    $error = 'Error al actualizar la receta.';
+                    $ings = [];
+                    if (!empty($_POST['ing_nombre'])) {
+                        foreach ($_POST['ing_nombre'] as $i => $nombre) {
+                            if (trim($nombre) === '') continue;
+
+                            $cantidad = trim($_POST['ing_cantidad'][$i]);
+                            if ($cantidad === '' || (float) $cantidad <= 0) {
+                                $cantidad = 1;
+                            }
+
+                            $ings[] = [
+                                'nombre'        => $nombre,
+                                'cantidad'      => (float) $cantidad,
+                                'unidad_medida' => $_POST['ing_unidad'][$i]
+                            ];
+                        }
+                    }
+
+                    $datos = $_POST;
+                    $datos['tiempo_preparacion'] = $minutos;
+
+                    if (guardar_receta($datos, $ings, $id)) {
+                        set_flash_message('exito', '¡Receta actualizada! Ha vuelto a estado Pendiente para revisión.');
+                        $this->redirect($this->pagina('index.php'));
+                    } else {
+                        $error = 'Error al actualizar la receta.';
+                    }
                 }
             }
         }
 
         $this->render('recipes/editar', [
-            'receta'     => $receta,
-            'categorias' => $categorias,
-            'ings_db'    => $ings_db,
-            'error'      => $error,
-        ], ['titulo' => 'Editar receta']);
+            'receta'         => $receta,
+            'categorias'     => $categorias,
+            'ings_db'        => $ings_db,
+            'error'          => $error,
+            'tiempoCantidad' => $tiempoCantidad,
+            'tiempoUnidad'   => $tiempoUnidad,
+            'tiempoMinutos'  => convertir_tiempo_preparacion($tiempoCantidad, $tiempoUnidad) ?? 1,
+        ], [
+            'titulo'  => 'Editar receta',
+            'estilos' => ['public/css/recetas.css'],
+        ]);
     }
 
     /** receta_eliminar.php — solo POST autenticado y con token CSRF. */

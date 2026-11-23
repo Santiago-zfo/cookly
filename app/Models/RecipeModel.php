@@ -102,6 +102,76 @@ function receta_pertenece_a_usuario($id_receta, $id_usuario) {
     return $stmt->fetchColumn() ? true : false;
 }
 
+/**
+ * Unidades permitidas para el tiempo de preparación y su equivalencia en minutos.
+ * Los valores se usan tanto en los formularios como en la validación del servidor.
+ */
+function unidades_tiempo_preparacion(): array
+{
+    return [
+        'minuto' => ['label' => 'Minutos', 'factor' => 1],
+        'hora'   => ['label' => 'Horas',   'factor' => 60],
+        'dia'    => ['label' => 'Días',    'factor' => 1440],
+        'semana' => ['label' => 'Semanas', 'factor' => 10080],
+    ];
+}
+
+/**
+ * Convierte la cantidad elegida por la persona a minutos.
+ * Devuelve null cuando la cantidad o la unidad no son válidas.
+ */
+function convertir_tiempo_preparacion($cantidad, $unidad): ?int
+{
+    $unidades = unidades_tiempo_preparacion();
+
+    if (!is_string($unidad) || !isset($unidades[$unidad])) {
+        return null;
+    }
+    if (is_array($cantidad) || is_bool($cantidad)) {
+        return null;
+    }
+
+    if (is_string($cantidad)) {
+        $cantidad = str_replace(',', '.', trim($cantidad));
+    }
+    if (!is_numeric($cantidad)) {
+        return null;
+    }
+
+    $cantidad = (float) $cantidad;
+    if (!is_finite($cantidad) || $cantidad <= 0) {
+        return null;
+    }
+
+    $minutos = (int) round($cantidad * $unidades[$unidad]['factor']);
+    if ($minutos <= 0 || $minutos > 525600) { // Un año como límite razonable.
+        return null;
+    }
+
+    return $minutos;
+}
+
+/**
+ * Prepara los valores iniciales del formulario de edición a partir de los minutos guardados.
+ * Prefiere una unidad exacta (días, horas) para que el formulario sea más legible.
+ */
+function desglosar_tiempo_preparacion($minutos): array
+{
+    $minutos = max(1, (int) $minutos);
+
+    if ($minutos >= 10080 && $minutos % 10080 === 0) {
+        return ['cantidad' => intdiv($minutos, 10080), 'unidad' => 'semana'];
+    }
+    if ($minutos >= 1440 && $minutos % 1440 === 0) {
+        return ['cantidad' => intdiv($minutos, 1440), 'unidad' => 'dia'];
+    }
+    if ($minutos >= 60 && $minutos % 60 === 0) {
+        return ['cantidad' => intdiv($minutos, 60), 'unidad' => 'hora'];
+    }
+
+    return ['cantidad' => $minutos, 'unidad' => 'minuto'];
+}
+
 function guardar_receta($datos, $ingredientes, $id = null) {
     global $pdo;
     

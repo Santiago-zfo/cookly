@@ -93,6 +93,67 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    /* 2b. Tiempo de preparación: conversión en vivo a minutos */
+    const tiempoCantidad = document.getElementById('tiempo_cantidad');
+    const tiempoUnidad = document.getElementById('tiempo_unidad');
+    const tiempoOculto = document.getElementById('tiempo_preparacion');
+
+    if (tiempoCantidad && tiempoUnidad && tiempoOculto) {
+        const equivalente = document.getElementById('tiempo_equivalente');
+        const textoEquivalente = document.getElementById('tiempo_equivalente_texto');
+        const numeroMinutos = document.getElementById('tiempo_minutos');
+        const sufijoMinutos = document.getElementById('tiempo_equivalente_sufijo');
+        const formatoMinutos = new Intl.NumberFormat('es-ES');
+
+        function minutosElegidos() {
+            const cantidad = Number(String(tiempoCantidad.value).trim().replace(',', '.'));
+            const opcion = tiempoUnidad.selectedOptions[0];
+            const factor = Number(opcion ? opcion.dataset.factor : 0);
+
+            if (!Number.isFinite(cantidad) || cantidad <= 0 || !Number.isFinite(factor) || factor <= 0) {
+                return null;
+            }
+
+            const minutos = Math.round(cantidad * factor);
+            if (minutos <= 0 || minutos > 525600) {
+                return null;
+            }
+            return minutos;
+        }
+
+        function actualizarEquivalente() {
+            const minutos = minutosElegidos();
+
+            if (minutos === null) {
+                tiempoOculto.value = '';
+                equivalente.classList.add('is-invalido');
+                textoEquivalente.textContent = 'Escribe un tiempo válido';
+                numeroMinutos.textContent = '';
+                sufijoMinutos.textContent = 'para ver los minutos';
+                return;
+            }
+
+            tiempoOculto.value = String(minutos);
+            equivalente.classList.remove('is-invalido');
+            textoEquivalente.textContent = 'Equivale a';
+            numeroMinutos.textContent = formatoMinutos.format(minutos);
+            sufijoMinutos.textContent = minutos === 1 ? 'minuto' : 'minutos';
+        }
+
+        tiempoCantidad.addEventListener('input', actualizarEquivalente);
+        tiempoUnidad.addEventListener('change', actualizarEquivalente);
+
+        tiempoCantidad.form.addEventListener('submit', function(e) {
+            if (minutosElegidos() === null) {
+                e.preventDefault();
+                actualizarEquivalente();
+                tiempoCantidad.focus();
+            }
+        });
+
+        actualizarEquivalente();
+    }
+
     /* 3. Animación en cascada para las tarjetas de recetas */
     const cards = document.querySelectorAll('.recipe-card');
     cards.forEach((card, index) => {
@@ -102,7 +163,8 @@ document.addEventListener('DOMContentLoaded', () => {
     /* 4. Loader en formularios */
     const recipeForms = document.querySelectorAll('form[enctype="multipart/form-data"]');
     recipeForms.forEach(form => {
-        form.addEventListener('submit', function() {
+        form.addEventListener('submit', function(e) {
+            if (e.defaultPrevented) return;
             const submitBtn = this.querySelector('button[type="submit"]');
             if (submitBtn) {
                 submitBtn.innerHTML = '<span class="spinner"></span> Guardando...';
