@@ -104,44 +104,66 @@ document.addEventListener('DOMContentLoaded', () => {
         const numeroMinutos = document.getElementById('tiempo_minutos');
         const sufijoMinutos = document.getElementById('tiempo_equivalente_sufijo');
         const formatoMinutos = new Intl.NumberFormat('es-ES');
+        const formatoCantidad = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 2 });
+
+        function datosUnidad() {
+            const opcion = tiempoUnidad.selectedOptions[0];
+            return {
+                factor: Number(opcion ? opcion.dataset.factor : 0),
+                singular: opcion ? (opcion.dataset.singular || opcion.textContent.trim().toLowerCase()) : '',
+                plural: opcion ? opcion.textContent.trim().toLowerCase() : '',
+                esMinuto: tiempoUnidad.value === 'minuto'
+            };
+        }
+
+        function cantidadElegida() {
+            const cantidad = Number(String(tiempoCantidad.value).trim().replace(',', '.'));
+            return Number.isFinite(cantidad) && cantidad > 0 ? cantidad : null;
+        }
 
         function minutosElegidos() {
-            const cantidad = Number(String(tiempoCantidad.value).trim().replace(',', '.'));
-            const opcion = tiempoUnidad.selectedOptions[0];
-            const factor = Number(opcion ? opcion.dataset.factor : 0);
+            const cantidad = cantidadElegida();
+            if (cantidad === null) return null;
 
-            if (!Number.isFinite(cantidad) || cantidad <= 0 || !Number.isFinite(factor) || factor <= 0) {
-                return null;
-            }
+            const unidad = datosUnidad();
+            if (!Number.isFinite(unidad.factor) || unidad.factor <= 0) return null;
 
-            const minutos = Math.round(cantidad * factor);
-            if (minutos <= 0 || minutos > 525600) {
-                return null;
-            }
+            const minutos = Math.round(cantidad * unidad.factor);
+            if (minutos <= 0 || minutos > 525600) return null;
             return minutos;
         }
 
         function actualizarEquivalente() {
             const minutos = minutosElegidos();
+            const unidad = datosUnidad();
 
             if (minutos === null) {
                 tiempoOculto.value = '';
                 equivalente.classList.add('is-invalido');
-                textoEquivalente.textContent = 'Escribe un tiempo válido';
+                textoEquivalente.textContent = 'Tiempo no válido';
                 numeroMinutos.textContent = '';
-                sufijoMinutos.textContent = 'para ver los minutos';
+                sufijoMinutos.textContent = '';
                 return;
             }
 
             tiempoOculto.value = String(minutos);
             equivalente.classList.remove('is-invalido');
-            textoEquivalente.textContent = 'Equivale a';
             numeroMinutos.textContent = formatoMinutos.format(minutos);
-            sufijoMinutos.textContent = minutos === 1 ? 'minuto' : 'minutos';
+
+            if (unidad.esMinuto) {
+                textoEquivalente.textContent = 'Equivale a';
+                sufijoMinutos.textContent = minutos === 1 ? 'minuto' : 'minutos';
+            } else {
+                const cantidad = cantidadElegida();
+                const etiqueta = cantidad === 1 ? unidad.singular : unidad.plural;
+                textoEquivalente.textContent = formatoCantidad.format(cantidad) + ' ' + etiqueta + ' =';
+                sufijoMinutos.textContent = 'minutos';
+            }
         }
 
         tiempoCantidad.addEventListener('input', actualizarEquivalente);
         tiempoUnidad.addEventListener('change', actualizarEquivalente);
+        tiempoUnidad.addEventListener('input', actualizarEquivalente);
 
         tiempoCantidad.form.addEventListener('submit', function(e) {
             if (minutosElegidos() === null) {

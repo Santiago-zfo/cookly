@@ -154,8 +154,9 @@
                     <li><strong>Título:</strong> escribe el nombre del plato, por ejemplo «Arroz con pollo».</li>
                     <li><strong>Categoría:</strong> elige la opción que mejor encaje, como Desayunos o Postres.</li>
                     <li><strong>Tiempo de preparación:</strong> escribe la cantidad y elige la unidad: <strong>Minutos</strong>,
-                        <strong>Horas</strong>, <strong>Días</strong> o <strong>Semanas</strong>. Justo debajo verás el
-                        equivalente en minutos; por ejemplo, «2 Horas» mostrará «Equivale a 120 minutos».</li>
+                        <strong>Horas</strong>, <strong>Días</strong> o <strong>Semanas</strong>. En cuanto elijas la unidad,
+                        verás al lado del campo el equivalente en minutos, sin tener que guardar. Por ejemplo, si escribes
+                        2 y eliges <strong>Horas</strong>, aparecerá «2 horas = 120 minutos».</li>
                     <li><strong>Dificultad:</strong> elige Fácil, Media o Difícil.</li>
                     <li><strong>Porciones:</strong> indica para cuántas personas es la receta.</li>
                     <li><strong>Imagen:</strong> puedes elegir una foto desde tu equipo o pegar un enlace a una imagen.

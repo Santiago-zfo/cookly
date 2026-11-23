@@ -46,10 +46,43 @@
 .tiempo-control {
     display: flex;
     flex-direction: column;
-    gap: 0.4rem;
-    font-weight: 700;
+    gap: 0.45rem;
     font-size: 0.9rem;
     color: var(--text-main);
+}
+
+.tiempo-cabecera {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+}
+
+.tiempo-label {
+    font-weight: 700;
+}
+
+.tiempo-equivalente {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    margin: 0;
+    padding: 0.25rem 0.6rem;
+    border-radius: 999px;
+    background: var(--primary-light);
+    color: var(--primary-hover);
+    font-size: 0.78rem;
+    font-weight: 700;
+    line-height: 1.3;
+    white-space: nowrap;
+}
+
+.tiempo-equivalente strong { font-weight: 800; }
+
+.tiempo-equivalente.is-invalido {
+    background: #FEE2E2;
+    color: var(--error);
 }
 
 .tiempo-fila {
@@ -63,24 +96,7 @@
     min-width: 0;
 }
 
-.tiempo-equivalente {
-    margin: 0.1rem 0 0;
-    font-size: 0.82rem;
-    font-weight: 600;
-    line-height: 1.4;
-    color: var(--text-muted);
-}
-
-.tiempo-equivalente strong { color: var(--primary-hover); }
-
-.tiempo-equivalente.is-invalido,
-.tiempo-equivalente.is-invalido strong { color: var(--error); }
-
-.tiempo-equivalente:focus-visible {
-    outline: 2px solid var(--primary);
-    outline-offset: 2px;
-}
-
 @media (max-width: 520px) {
     .tiempo-fila { grid-template-columns: 1fr; }
+    .tiempo-equivalente { white-space: normal; }
 }
