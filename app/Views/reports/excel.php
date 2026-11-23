@@ -23,9 +23,23 @@ echo "<tr><th style='width: 200px;'>Métrica</th><th style='width: 100px;'>Total
 echo "<tr><td>Usuarios Registrados</td><td class='num'>" . $stats['total_usuarios'] . "</td></tr>";
 echo "<tr><td>Recetas Creadas</td><td class='num'>" . $stats['total_recetas'] . "</td></tr>";
 echo "<tr><td>Categorías Activas</td><td class='num'>" . $stats['total_categorias'] . "</td></tr>";
+echo "<tr><td>Ingredientes Registrados</td><td class='num'>" . ($stats['total_ingredientes'] ?? 0) . "</td></tr>";
+echo "<tr><td>Usos de Ingredientes</td><td class='num'>" . ($stats['relaciones_ingredientes'] ?? 0) . "</td></tr>";
+echo "<tr><td>Usuarios que Publican</td><td class='num'>" . ($stats['usuarios_con_recetas'] ?? 0) . "</td></tr>";
+echo "<tr><td>Categorías con Recetas</td><td class='num'>" . ($stats['categorias_con_recetas'] ?? 0) . "</td></tr>";
+echo "<tr><td>Tiempo Medio de Preparación</td><td class='num'>" . ($stats['tiempo_promedio'] ?? 0) . " min</td></tr>";
 echo "</table>";
 
-// 2. Tabla de Categorías
+// 2. Tabla de Estado de las Recetas
+echo "<div class='subtitulo'>Estado de las Recetas</div>";
+echo "<table>";
+echo "<tr><th style='width: 250px;'>Estado</th><th style='width: 150px;'>Cantidad</th></tr>";
+foreach (($stats['recetas_por_estado'] ?? []) as $e) {
+    echo "<tr><td>" . htmlspecialchars($e['estado']) . "</td><td class='num'>" . $e['cantidad'] . "</td></tr>";
+}
+echo "</table>";
+
+// 3. Tabla de Categorías
 echo "<div class='subtitulo'>Recetas por Categoría</div>";
 echo "<table>";
 echo "<tr><th style='width: 250px;'>Categoría</th><th style='width: 150px;'>Cantidad de Recetas</th></tr>";
@@ -34,7 +48,7 @@ foreach ($stats['recetas_por_categoria'] as $c) {
 }
 echo "</table>";
 
-// 3. Tabla de Dificultad
+// 4. Tabla de Dificultad
 echo "<div class='subtitulo'>Recetas por Dificultad</div>";
 echo "<table>";
 echo "<tr><th style='width: 250px;'>Dificultad</th><th style='width: 150px;'>Cantidad de Recetas</th></tr>";
@@ -43,7 +57,7 @@ foreach ($stats['recetas_por_dificultad'] as $d) {
 }
 echo "</table>";
 
-// 4. Tabla de Top Usuarios
+// 5. Tabla de Top Usuarios
 echo "<div class='subtitulo'>Top Usuarios (Más recetas)</div>";
 echo "<table>";
 echo "<tr><th style='width: 250px;'>Usuario</th><th style='width: 150px;'>Recetas Publicadas</th></tr>";

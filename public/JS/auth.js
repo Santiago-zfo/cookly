@@ -87,6 +87,93 @@ document.addEventListener('DOMContentLoaded', () => {
         actualizarMedidor();
     }
 
+    /* ---------- Registro: términos y condiciones (desplegable) ---------- */
+    const bloqueTerminos = document.getElementById('bloque-terminos');
+    const toggleTerminos = document.getElementById('terminos-toggle');
+    const panelTerminos = document.getElementById('terminos-panel');
+    const cajaTerminos = document.getElementById('terminos-contenido');
+    const checkTerminos = document.getElementById('reg-terminos');
+    const avisoTerminos = document.getElementById('terminos-aviso');
+    const errorTerminos = document.getElementById('error-terminos');
+    const formRegistro = document.getElementById('form-registro');
+
+    if (bloqueTerminos && toggleTerminos && panelTerminos && cajaTerminos && checkTerminos) {
+        bloqueTerminos.classList.add('terminos-js');
+
+        const mostrarErrorTerminos = texto => {
+            if (!errorTerminos) return;
+            errorTerminos.textContent = texto;
+            errorTerminos.hidden = false;
+        };
+        const limpiarErrorTerminos = () => {
+            if (!errorTerminos) return;
+            errorTerminos.textContent = '';
+            errorTerminos.hidden = true;
+            bloqueTerminos.classList.remove('incompleto');
+        };
+        const marcarLeido = () => {
+            checkTerminos.disabled = false;
+            bloqueTerminos.classList.add('leido');
+            if (avisoTerminos) {
+                avisoTerminos.textContent = 'Has leído los términos. Ya puedes marcar la casilla para aceptarlos.';
+            }
+            limpiarErrorTerminos();
+        };
+        const llegoAlFinal = () =>
+            cajaTerminos.scrollTop + cajaTerminos.clientHeight >= cajaTerminos.scrollHeight - 8;
+
+        const abrirPanel = () => {
+            panelTerminos.hidden = false;
+            toggleTerminos.setAttribute('aria-expanded', 'true');
+            bloqueTerminos.classList.add('abierto');
+            if (cajaTerminos.scrollHeight <= cajaTerminos.clientHeight + 4) marcarLeido();
+        };
+        const cerrarPanel = () => {
+            panelTerminos.hidden = true;
+            toggleTerminos.setAttribute('aria-expanded', 'false');
+            bloqueTerminos.classList.remove('abierto');
+        };
+
+        checkTerminos.disabled = true;
+        if (checkTerminos.checked) marcarLeido();
+
+        toggleTerminos.addEventListener('click', () => {
+            if (panelTerminos.hidden) {
+                abrirPanel();
+                cajaTerminos.focus();
+            } else {
+                cerrarPanel();
+                toggleTerminos.focus();
+            }
+        });
+
+        cajaTerminos.addEventListener('scroll', () => {
+            if (!panelTerminos.hidden && llegoAlFinal()) marcarLeido();
+        }, { passive: true });
+
+        checkTerminos.addEventListener('change', () => {
+            checkTerminos.setCustomValidity('');
+            if (checkTerminos.checked) limpiarErrorTerminos();
+        });
+
+        formRegistro?.addEventListener('submit', evento => {
+            if (!checkTerminos.disabled && checkTerminos.checked) return;
+            evento.preventDefault();
+
+            if (checkTerminos.disabled) {
+                bloqueTerminos.classList.add('incompleto');
+                if (panelTerminos.hidden) abrirPanel();
+                mostrarErrorTerminos('Desliza hasta el final de los términos para poder aceptarlos.');
+                cajaTerminos.focus();
+            } else {
+                checkTerminos.focus();
+                checkTerminos.setCustomValidity('Debes aceptar los términos y condiciones.');
+                checkTerminos.reportValidity();
+                mostrarErrorTerminos('Debes aceptar los términos y condiciones para continuar.');
+            }
+        });
+    }
+
     /* ---------- Quitar el resaltado de error al corregir ---------- */
     document.querySelectorAll('.campo input').forEach(input => {
         input.addEventListener('input', () => {

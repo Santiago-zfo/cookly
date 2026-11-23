@@ -39,7 +39,13 @@
         <div class="acciones" style="margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--border-color);">
             <?php if ($esMia): ?>
                 <a href="<?= cookly_page('receta_editar.php') ?>?id=<?= $id ?>" class="submit-btn">Editar</a>
-                <a href="<?= cookly_page('receta_eliminar.php') ?>?id=<?= $id ?>" class="logout-btn" style="color: var(--error); border-color: var(--error);" data-confirm="¿Seguro que quieres eliminar esta receta?">Eliminar</a>
+                <form method="POST" action="<?= cookly_page('receta_eliminar.php') ?>" class="accion-eliminar-form"
+                      data-confirm="¿Seguro que quieres eliminar esta receta? Esta acción no se puede deshacer.">
+                    <?= csrf_field() ?>
+                    <input type="hidden" name="id" value="<?= (int) $id ?>">
+                    <button type="submit" class="logout-btn accion-eliminar-boton"
+                            style="color: var(--error); border-color: var(--error);">Eliminar</button>
+                </form>
             <?php endif; ?>
         </div>
     <?php endif; ?>

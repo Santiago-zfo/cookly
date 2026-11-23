@@ -213,11 +213,22 @@ function obtener_estadisticas_generales() {
     $sql_cat = "SELECT c.nombre, COUNT(r.id_receta) as cantidad FROM Categorias c LEFT JOIN Recetas r ON c.id_categoria = r.id_categoria GROUP BY c.id_categoria ORDER BY cantidad DESC";
     $stats['recetas_por_categoria'] = $pdo->query($sql_cat)->fetchAll();
     
-    $sql_dif = "SELECT dificultad, COUNT(*) as cantidad FROM Recetas GROUP BY dificultad";
+    $sql_dif = "SELECT dificultad, COUNT(*) as cantidad FROM Recetas GROUP BY dificultad ORDER BY FIELD(dificultad, 'Fácil', 'Media', 'Difícil')";
     $stats['recetas_por_dificultad'] = $pdo->query($sql_dif)->fetchAll();
     
-    $sql_top = "SELECT u.nombre, COUNT(r.id_receta) as cantidad FROM Usuarios u LEFT JOIN Recetas r ON u.id_usuario = r.id_usuario GROUP BY u.id_usuario ORDER BY cantidad DESC LIMIT 3";
+    $sql_top = "SELECT u.nombre, COUNT(r.id_receta) as cantidad FROM Usuarios u LEFT JOIN Recetas r ON u.id_usuario = r.id_usuario GROUP BY u.id_usuario HAVING cantidad > 0 ORDER BY cantidad DESC LIMIT 3";
     $stats['top_usuarios'] = $pdo->query($sql_top)->fetchAll();
+
+    // Indicadores adicionales para el informe completo.
+    $stats['total_ingredientes'] = $pdo->query("SELECT COUNT(*) FROM Ingredientes")->fetchColumn();
+    $stats['relaciones_ingredientes'] = $pdo->query("SELECT COUNT(*) FROM Receta_Ingredientes")->fetchColumn();
+
+    $sql_estado = "SELECT estado, COUNT(*) as cantidad FROM Recetas GROUP BY estado ORDER BY FIELD(estado, 'Aceptado', 'Pendiente', 'Rechazado')";
+    $stats['recetas_por_estado'] = $pdo->query($sql_estado)->fetchAll();
+
+    $stats['usuarios_con_recetas'] = $pdo->query("SELECT COUNT(DISTINCT id_usuario) FROM Recetas")->fetchColumn();
+    $stats['categorias_con_recetas'] = $pdo->query("SELECT COUNT(DISTINCT id_categoria) FROM Recetas")->fetchColumn();
+    $stats['tiempo_promedio'] = (int) round((float) $pdo->query("SELECT AVG(tiempo_preparacion) FROM Recetas")->fetchColumn());
 
     return $stats;
 }

@@ -15,6 +15,7 @@
         <h1>Inicia sesión</h1>
         <?php if ($error): ?><p class="estado error" role="alert"><?= htmlspecialchars($error) ?></p><?php endif; ?>
         <form method="POST" id="form-login">
+            <?= csrf_field() ?>
             <div class="campo">
                 <label for="login-correo">Correo electrónico</label>
                 <input id="login-correo" type="email" name="correo" required

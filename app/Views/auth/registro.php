@@ -15,6 +15,7 @@
         <h1>Crea tu cuenta</h1>
         <?php if ($error): ?><p class="estado error" role="alert"><?= htmlspecialchars($error) ?></p><?php endif; ?>
         <form method="POST" id="form-registro">
+            <?= csrf_field() ?>
             <div class="campo">
                 <label for="reg-usuario">Nombre</label>
                 <input id="reg-usuario" type="text" name="usuario" required
@@ -71,6 +72,50 @@
                 </div>
                 <?php if (!empty($errores['confirmar'])): ?><p class="error" role="alert"><?= htmlspecialchars($errores['confirmar']) ?></p><?php endif; ?>
             </div>
+
+            <div class="campo terminos" id="bloque-terminos">
+                <button type="button" class="terminos-toggle" id="terminos-toggle"
+                        aria-expanded="false" aria-controls="terminos-panel">
+                    <span>Términos y condiciones</span>
+                    <span class="terminos-flecha" aria-hidden="true">▾</span>
+                </button>
+                <p class="terminos-aviso" id="terminos-aviso" role="status" aria-live="polite">
+                    Abre «Términos y condiciones» y léelos hasta el final para poder aceptarlos.
+                </p>
+                <div class="terminos-panel" id="terminos-panel" hidden>
+                    <p class="ayuda">Última actualización: noviembre de 2026.</p>
+                    <div class="terminos-caja" id="terminos-contenido" tabindex="0" role="region"
+                         aria-label="Términos y condiciones de Cookly" aria-describedby="terminos-aviso">
+                    <h3>1. Sobre el servicio</h3>
+                    <p>Cookly es una plataforma para crear, guardar y compartir recetas de cocina. Su uso es gratuito y personal. Al registrarte aceptas estos términos y te comprometes a utilizar el servicio de forma responsable.</p>
+                    <h3>2. Tu cuenta</h3>
+                    <p>Debes proporcionar datos verdaderos y mantener tu contraseña en secreto. Eres responsable de toda la actividad que ocurra desde tu cuenta y debes avisarnos si sospechas de un acceso no autorizado.</p>
+                    <h3>3. Uso permitido</h3>
+                    <p>No está permitido publicar contenido ilegal, ofensivo o que infrinja derechos de terceros, enviar spam, intentar acceder a otras cuentas ni alterar el funcionamiento de Cookly.</p>
+                    <h3>4. Tus recetas</h3>
+                    <p>Las recetas que publiques siguen siendo tuyas. Al compartirlas nos das permiso para mostrarlas dentro de Cookly. Puedes editarlas o eliminarlas cuando quieras desde tu cuenta.</p>
+                    <h3>5. Información de las recetas</h3>
+                    <p>Los ingredientes pueden contener alérgenos y los tiempos de preparación son orientativos. Revisa siempre cada receta antes de cocinar: Cookly no se responsabiliza de problemas derivados de su preparación.</p>
+                    <h3>6. Privacidad</h3>
+                    <p>Usamos tu nombre y correo electrónico únicamente para gestionar tu cuenta. No vendemos ni compartimos tus datos personales con terceros para fines publicitarios.</p>
+                    <h3>7. Cambios en el servicio</h3>
+                    <p>Podemos actualizar Cookly o estos términos. Cualquier cambio se publicará en esta misma sección. Si no estás de acuerdo, puedes dejar de usar el servicio y eliminar tu cuenta.</p>
+                    <h3>8. Cierre de cuenta</h3>
+                    <p>Puedes eliminar tu cuenta desde tu perfil. Al hacerlo se borran de forma permanente tus recetas, ingredientes y datos asociados.</p>
+                    <h3>9. Contacto</h3>
+                    <p>Si tienes dudas sobre estos términos, escríbenos a soporte@cookly.com.</p>
+                    </div>
+                </div>
+                <?php $terminosAceptados = !empty($valores['acepta_terminos']); ?>
+                <label class="terminos-aceptar" for="reg-terminos">
+                    <input type="checkbox" id="reg-terminos" name="acepta_terminos" value="1" required
+                           <?= $terminosAceptados ? 'checked' : '' ?>
+                           aria-describedby="terminos-aviso">
+                    <span>He leído y acepto los términos y condiciones.</span>
+                </label>
+                <p class="error" id="error-terminos" role="alert" <?= !empty($errores['terminos']) ? '' : 'hidden' ?>><?= htmlspecialchars($errores['terminos'] ?? '') ?></p>
+            </div>
+
             <button class="principal" type="submit">Crear cuenta</button>
         </form>
         <p class="enlaces"><a href="<?= cookly_page('Login.php') ?>">¿Ya tienes cuenta? Inicia sesión</a></p>

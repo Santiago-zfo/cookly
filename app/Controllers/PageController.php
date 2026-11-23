@@ -8,7 +8,10 @@ final class PageController extends Controller
     public function manual(): void
     {
         requerirLogin();
-        $this->render('pages/manual', [], ['titulo' => 'Manual de Usuario']);
+        $this->render('pages/manual', [], [
+            'titulo'  => 'Manual de Usuario',
+            'estilos' => ['public/css/manual.css'],
+        ]);
     }
 
     public function anexos(): void

@@ -11,8 +11,12 @@ final class ReportController extends Controller
         requerirLogin();
 
         $this->render('reports/index', [
-            'stats' => obtener_estadisticas_generales(),
-        ], ['titulo' => 'Reportes y Estadísticas']);
+            'stats'    => obtener_estadisticas_generales(),
+            'es_admin' => esAdmin(),
+        ], [
+            'titulo'  => 'Reportes y Estadísticas',
+            'estilos' => ['public/css/reportes.css'],
+        ]);
     }
 
     /** exportar_excel.php — descarga directa, sin layout HTML. */

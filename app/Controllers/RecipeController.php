@@ -5,6 +5,9 @@
  */
 final class RecipeController extends Controller
 {
+    /** Mensaje común cuando el token CSRF no coincide. */
+    private const ERROR_CSRF = 'La sesión ha caducado o el formulario no es válido. Recarga la página e inténtalo de nuevo.';
+
     /** index.php — recetas del usuario autenticado. */
     public function index(): void
     {
@@ -12,7 +15,10 @@ final class RecipeController extends Controller
 
         $this->render('recipes/index', [
             'mis_recetas' => listar_mis_recetas($_SESSION['id_usuario']),
-        ], ['titulo' => 'Mis recetas']);
+        ], [
+            'titulo'  => 'Mis recetas',
+            'estilos' => ['public/css/recetas.css'],
+        ]);
     }
 
     /** recetas.php — exploración paginada. */
@@ -45,34 +51,38 @@ final class RecipeController extends Controller
         $error = '';
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $ings = [];
-            if (!empty($_POST['ing_nombre'])) {
-                foreach ($_POST['ing_nombre'] as $i => $nombre) {
-                    if (trim($nombre) === '') continue;
-
-                    $cantidad = trim($_POST['ing_cantidad'][$i]);
-                    if ($cantidad === '' || (float) $cantidad <= 0) {
-                        $cantidad = 1;
-                    }
-
-                    $ings[] = [
-                        'nombre'        => $nombre,
-                        'cantidad'      => (float) $cantidad,
-                        'unidad_medida' => $_POST['ing_unidad'][$i]
-                    ];
-                }
-            }
-
-            $datos = $_POST;
-            if (!isset($datos['estado'])) {
-                $datos['estado'] = 'Pendiente';
-            }
-
-            if (guardar_receta($datos, $ings)) {
-                set_flash_message('exito', '¡Receta creada con éxito! Está pendiente de aprobación.');
-                $this->redirect($this->pagina('index.php'));
+            if (!csrf_valid($_POST['_csrf'] ?? null)) {
+                $error = self::ERROR_CSRF;
             } else {
-                $error = 'Error al guardar la receta.';
+                $ings = [];
+                if (!empty($_POST['ing_nombre'])) {
+                    foreach ($_POST['ing_nombre'] as $i => $nombre) {
+                        if (trim($nombre) === '') continue;
+
+                        $cantidad = trim($_POST['ing_cantidad'][$i]);
+                        if ($cantidad === '' || (float) $cantidad <= 0) {
+                            $cantidad = 1;
+                        }
+
+                        $ings[] = [
+                            'nombre'        => $nombre,
+                            'cantidad'      => (float) $cantidad,
+                            'unidad_medida' => $_POST['ing_unidad'][$i]
+                        ];
+                    }
+                }
+
+                $datos = $_POST;
+                if (!isset($datos['estado'])) {
+                    $datos['estado'] = 'Pendiente';
+                }
+
+                if (guardar_receta($datos, $ings)) {
+                    set_flash_message('exito', '¡Receta creada con éxito! Está pendiente de aprobación.');
+                    $this->redirect($this->pagina('index.php'));
+                } else {
+                    $error = 'Error al guardar la receta.';
+                }
             }
         }
 
@@ -104,7 +114,10 @@ final class RecipeController extends Controller
             'ings'   => obtener_ingredientes_receta($id),
             'esMia'  => $esMia,
             'id'     => $id,
-        ], ['titulo' => $r['titulo']]);
+        ], [
+            'titulo'  => $r['titulo'],
+            'estilos' => ['public/css/recetas.css'],
+        ]);
     }
 
     /** receta_editar.php */
@@ -123,29 +136,33 @@ final class RecipeController extends Controller
         $error = '';
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $ings = [];
-            if (!empty($_POST['ing_nombre'])) {
-                foreach ($_POST['ing_nombre'] as $i => $nombre) {
-                    if (trim($nombre) === '') continue;
-
-                    $cantidad = trim($_POST['ing_cantidad'][$i]);
-                    if ($cantidad === '' || (float) $cantidad <= 0) {
-                        $cantidad = 1;
-                    }
-
-                    $ings[] = [
-                        'nombre'        => $nombre,
-                        'cantidad'      => (float) $cantidad,
-                        'unidad_medida' => $_POST['ing_unidad'][$i]
-                    ];
-                }
-            }
-
-            if (guardar_receta($_POST, $ings, $id)) {
-                set_flash_message('exito', '¡Receta actualizada! Ha vuelto a estado Pendiente para revisión.');
-                $this->redirect($this->pagina('index.php'));
+            if (!csrf_valid($_POST['_csrf'] ?? null)) {
+                $error = self::ERROR_CSRF;
             } else {
-                $error = 'Error al actualizar la receta.';
+                $ings = [];
+                if (!empty($_POST['ing_nombre'])) {
+                    foreach ($_POST['ing_nombre'] as $i => $nombre) {
+                        if (trim($nombre) === '') continue;
+
+                        $cantidad = trim($_POST['ing_cantidad'][$i]);
+                        if ($cantidad === '' || (float) $cantidad <= 0) {
+                            $cantidad = 1;
+                        }
+
+                        $ings[] = [
+                            'nombre'        => $nombre,
+                            'cantidad'      => (float) $cantidad,
+                            'unidad_medida' => $_POST['ing_unidad'][$i]
+                        ];
+                    }
+                }
+
+                if (guardar_receta($_POST, $ings, $id)) {
+                    set_flash_message('exito', '¡Receta actualizada! Ha vuelto a estado Pendiente para revisión.');
+                    $this->redirect($this->pagina('index.php'));
+                } else {
+                    $error = 'Error al actualizar la receta.';
+                }
             }
         }
 
@@ -157,17 +174,29 @@ final class RecipeController extends Controller
         ], ['titulo' => 'Editar receta']);
     }
 
-    /** receta_eliminar.php */
+    /** receta_eliminar.php — solo POST autenticado y con token CSRF. */
     public function eliminar(): void
     {
         requerirLogin();
 
-        $id = (int) ($_GET['id'] ?? 0);
+        // Un enlace GET (o un formulario de otro sitio) nunca debe borrar.
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            $this->redirect($this->pagina('index.php'));
+        }
+
+        if (!csrf_valid($_POST['_csrf'] ?? null)) {
+            set_flash_message('error', 'No se pudo verificar la solicitud. La receta no se ha eliminado.');
+            $this->redirect($this->pagina('index.php'));
+        }
+
+        $id = (int) ($_POST['id'] ?? 0);
         $r = obtener_receta($id);
 
         if ($r && $r['id_usuario'] == $_SESSION['id_usuario']) {
             eliminar_receta($id);
+            set_flash_message('exito', 'Receta eliminada correctamente.');
         }
+
         $this->redirect($this->pagina('index.php'));
     }
 

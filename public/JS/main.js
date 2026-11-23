@@ -1,9 +1,16 @@
 document.addEventListener('DOMContentLoaded', () => {
 
-    /* 1. Confirmar eliminación */
+    /* 1. Confirmar eliminación (enlaces antiguos y formularios POST) */
     document.querySelectorAll('a[data-confirm]').forEach(link => {
         link.addEventListener('click', e => {
             const msg = link.getAttribute('data-confirm') || '¿Eliminar esta receta?';
+            if (!confirm(msg)) e.preventDefault();
+        });
+    });
+
+    document.querySelectorAll('form[data-confirm]').forEach(form => {
+        form.addEventListener('submit', e => {
+            const msg = form.getAttribute('data-confirm') || '¿Eliminar esta receta?';
             if (!confirm(msg)) e.preventDefault();
         });
     });

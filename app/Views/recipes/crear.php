@@ -6,6 +6,7 @@
     <?php endif; ?>
     
     <form method="POST" enctype="multipart/form-data">
+        <?= csrf_field() ?>
         <div class="form-grid">
             <label class="full-width">Título
                 <input type="text" name="titulo" required>

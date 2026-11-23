@@ -29,7 +29,12 @@
                         <div class="acciones">
                             <a href="<?= cookly_page('receta_detalle.php') ?>?id=<?= $r['id_receta'] ?>">Ver</a>
                             <a href="<?= cookly_page('receta_editar.php') ?>?id=<?= $r['id_receta'] ?>">Editar</a>
-                            <a href="<?= cookly_page('receta_eliminar.php') ?>?id=<?= $r['id_receta'] ?>" data-confirm="¿Eliminar?">Eliminar</a>
+                            <form method="POST" action="<?= cookly_page('receta_eliminar.php') ?>" class="accion-eliminar-form"
+                                  data-confirm="¿Eliminar esta receta? Esta acción no se puede deshacer.">
+                                <?= csrf_field() ?>
+                                <input type="hidden" name="id" value="<?= (int) $r['id_receta'] ?>">
+                                <button type="submit" class="accion-eliminar">Eliminar</button>
+                            </form>
                         </div>
                     </div>
                 </article>

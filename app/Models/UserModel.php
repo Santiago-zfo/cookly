@@ -46,6 +46,28 @@ function actualizar_password($id, $nueva_password) {
     return $stmt->execute([$hash, $id]);
 }
 
+/** Resumen de la actividad del usuario para su perfil. */
+function obtener_estadisticas_usuario($id) {
+    global $pdo;
+    $sql = "SELECT COUNT(*) AS total,
+                   COALESCE(SUM(estado = 'Aceptado'), 0)  AS aceptadas,
+                   COALESCE(SUM(estado = 'Pendiente'), 0) AS pendientes,
+                   COALESCE(SUM(estado = 'Rechazado'), 0) AS rechazadas,
+                   COUNT(DISTINCT id_categoria)           AS categorias
+            FROM Recetas WHERE id_usuario = ?";
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute([$id]);
+    $fila = $stmt->fetch() ?: [];
+
+    return [
+        'total'      => (int) ($fila['total'] ?? 0),
+        'aceptadas'  => (int) ($fila['aceptadas'] ?? 0),
+        'pendientes' => (int) ($fila['pendientes'] ?? 0),
+        'rechazadas' => (int) ($fila['rechazadas'] ?? 0),
+        'categorias' => (int) ($fila['categorias'] ?? 0),
+    ];
+}
+
 function eliminar_usuario($id) {
     global $pdo;
     $stmt = $pdo->prepare("DELETE FROM Usuarios WHERE id_usuario = ?");

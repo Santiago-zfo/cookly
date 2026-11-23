@@ -1,0 +1,43 @@
+/* ============================================================
+   public/css/recetas.css
+   Estilos para los formularios POST de eliminación de recetas.
+   El botón debe verse igual que los enlaces de acciones.
+   ============================================================ */
+
+.acciones .accion-eliminar-form {
+    display: inline;
+    margin: 0;
+}
+
+.accion-eliminar {
+    appearance: none;
+    -webkit-appearance: none;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    background: none;
+    color: var(--error);
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-weight: 700;
+    line-height: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.accion-eliminar:hover { color: #991B1B; }
+
+.accion-eliminar:focus-visible {
+    outline: 3px solid var(--primary);
+    outline-offset: 2px;
+    border-radius: 4px;
+}
+
+/* Variante con forma de botón (detalle de la receta). */
+.accion-eliminar-boton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: inherit;
+    cursor: pointer;
+}
