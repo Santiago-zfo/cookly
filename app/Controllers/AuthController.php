@@ -1,13 +1,20 @@
 <?php
 /**
  * app/Controllers/AuthController.php
- * Login, registro y cierre de sesión.
  */
 final class AuthController extends Controller
 {
+    private User $users;
+
+    public function __construct()
+    {
+        parent::__construct();
+        $this->users = new User();
+    }
+
     public function login(): void
     {
-        if (estaAutenticado()) {
+        if (Auth::check()) {
             $this->redirect($this->pagina('index.php'));
         }
 
@@ -17,28 +24,23 @@ final class AuthController extends Controller
         $correo = '';
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            if (!csrf_valid($_POST['_csrf'] ?? null)) {
+            if (!Security::csrfValid($_POST['_csrf'] ?? null)) {
                 $error = 'La sesión ha caducado o el formulario no es válido. Recarga la página e inténtalo de nuevo.';
             } else {
                 $correo = trim($_POST['correo'] ?? '');
                 $password = $_POST['clave'] ?? '';
-
-                $usuario = $correo !== '' ? obtener_usuario_por_correo($correo) : false;
+                $usuario = $correo !== '' ? $this->users->findByEmail($correo) : null;
 
                 if ($usuario && password_verify($password, $usuario['contrasena_hash'])) {
-                    // Evita la fijación de sesión y renueva también el token CSRF.
                     session_regenerate_id(true);
-                    csrf_rotate();
-
+                    Security::csrfRotate();
                     $_SESSION['id_usuario'] = $usuario['id_usuario'];
                     $_SESSION['nombre'] = $usuario['nombre'];
                     $_SESSION['correo_electronico'] = $usuario['correo_electronico'];
-                    // El permiso procede de la cuenta validada en la base de datos.
                     $_SESSION['rol'] = $usuario['rol'] ?? 'usuario';
                     $this->redirect($this->pagina('index.php'));
                 }
 
-                // El mensaje se asocia al campo que falló para que se vea dónde está el error.
                 if ($correo === '') {
                     $errorCorreo = 'Ingresa tu correo electrónico.';
                 } elseif (!$usuario) {
@@ -63,13 +65,13 @@ final class AuthController extends Controller
 
     public function logout(): void
     {
-        cerrarSesion();
+        Auth::logout();
         $this->redirect($this->pagina('Login.php'));
     }
 
     public function registro(): void
     {
-        if (estaAutenticado()) {
+        if (Auth::check()) {
             $this->redirect($this->pagina('index.php'));
         }
 
@@ -78,7 +80,7 @@ final class AuthController extends Controller
         $valores = ['usuario' => '', 'correo' => '', 'acepta_terminos' => false];
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-            if (!csrf_valid($_POST['_csrf'] ?? null)) {
+            if (!Security::csrfValid($_POST['_csrf'] ?? null)) {
                 $error = 'La sesión ha caducado o el formulario no es válido. Recarga la página e inténtalo de nuevo.';
             } else {
                 $nombre = trim($_POST['usuario'] ?? '');
@@ -98,7 +100,7 @@ final class AuthController extends Controller
                     $errores['correo'] = 'Ingresa tu correo electrónico.';
                 } elseif (!filter_var($correo, FILTER_VALIDATE_EMAIL)) {
                     $errores['correo'] = 'El correo no tiene un formato válido.';
-                } elseif (obtener_usuario_por_correo($correo)) {
+                } elseif ($this->users->findByEmail($correo)) {
                     $errores['correo'] = 'Ese correo ya está registrado.';
                 }
 
@@ -122,8 +124,8 @@ final class AuthController extends Controller
                 }
 
                 if (!$errores['usuario'] && !$errores['correo'] && !$errores['clave'] && !$errores['confirmar'] && !$errores['terminos']) {
-                    if (crear_usuario($nombre, $correo, $password)) {
-                        set_flash_message('exito', 'Cuenta creada con éxito. Ya puedes iniciar sesión.');
+                    if ($this->users->create($nombre, $correo, $password)) {
+                        Flash::set('exito', 'Cuenta creada con éxito. Ya puedes iniciar sesión.');
                         $this->redirect($this->pagina('Login.php'));
                     }
                     $error = 'No se pudo crear la cuenta. Inténtalo de nuevo.';

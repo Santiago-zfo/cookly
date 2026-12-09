@@ -60,7 +60,7 @@ $estadoMeta = [
                 <?= $icono('print') ?><span>Guardar PDF</span>
             </button>
             <?php if (!empty($es_admin)): ?>
-                <a class="rp-btn rp-btn-primary" href="<?= cookly_page('exportar_excel.php') ?>">
+                <a class="rp-btn rp-btn-primary" href="<?= Path::page('exportar_excel.php') ?>">
                     <?= $icono('download') ?><span>Descargar Excel</span>
                 </a>
             <?php endif; ?>
@@ -179,7 +179,7 @@ $estadoMeta = [
     </div>
 
     <p class="rp-note"><?= $icono('shield') ?>Los datos se calculan en tiempo real a partir de las recetas y usuarios registrados.</p>
-    <a class="rp-back" href="<?= cookly_page('index.php') ?>">← Volver al inicio</a>
+    <a class="rp-back" href="<?= Path::page('index.php') ?>">← Volver al inicio</a>
 </div>
 <script>
 document.getElementById('rp-print')?.addEventListener('click', function () { window.print(); });

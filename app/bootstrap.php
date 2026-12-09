@@ -1,21 +1,24 @@
-<?php
+﻿<?php
 /**
  * app/bootstrap.php
- * ------------------------------------------------------------
  * Punto único de arranque de la aplicación.
- * Carga infraestructura, modelos y controladores.
- * ------------------------------------------------------------
  */
-require_once __DIR__ . '/Core/paths.php';
-require_once __DIR__ . '/Core/auth.php';
+require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/Core/Logger.php';
+require_once __DIR__ . '/Core/Path.php';
+require_once __DIR__ . '/Core/Security.php';
+require_once __DIR__ . '/Core/Auth.php';
+require_once __DIR__ . '/Core/Flash.php';
+require_once __DIR__ . '/Core/Ui.php';
 require_once __DIR__ . '/Core/View.php';
 require_once __DIR__ . '/Core/Controller.php';
 
-// Modelos (acceso a datos y lógica de negocio; funciones originales intactas).
-require_once __DIR__ . '/Models/RecipeModel.php';
-require_once __DIR__ . '/Models/UserModel.php';
-require_once __DIR__ . '/Models/AdminModel.php';
-require_once __DIR__ . '/Models/AdminGestionModel.php';
+Security::startSession();
+
+// Modelos (acceso a datos y lógica de negocio).
+require_once __DIR__ . '/Models/Recipe.php';
+require_once __DIR__ . '/Models/User.php';
+require_once __DIR__ . '/Models/AdminRecipeService.php';
 
 // Controladores.
 require_once __DIR__ . '/Controllers/AuthController.php';
@@ -25,3 +28,6 @@ require_once __DIR__ . '/Controllers/ReportController.php';
 require_once __DIR__ . '/Controllers/ProfileController.php';
 require_once __DIR__ . '/Controllers/SystemController.php';
 require_once __DIR__ . '/Controllers/PageController.php';
+
+// Compatibilidad temporal para código existente que aún usa helpers procedurales.
+require_once __DIR__ . '/Core/compat.php';

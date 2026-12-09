@@ -26,7 +26,7 @@
                     <article class="recipe-card">
                         <div class="recipe-image-wrap">
                             <?php if (!empty($r['imagen_url'])): ?>
-                                <img src="<?= htmlspecialchars(cookly_media_url($r['imagen_url'])) ?>" alt="Imagen">
+                                <img src="<?= htmlspecialchars(Path::media($r['imagen_url'])) ?>" alt="Imagen">
                             <?php else: ?>
                                 🍲
                             <?php endif; ?>
@@ -38,7 +38,7 @@
                             <h4><?= htmlspecialchars($r['titulo']) ?></h4>
                             <p>Por <strong><?= htmlspecialchars($r['autor']) ?></strong></p>
                             <div class="acciones">
-                                <a href="<?= cookly_page('receta_detalle.php') ?>?id=<?= $r['id_receta'] ?>">Ver</a>
+                                <a href="<?= Path::page('receta_detalle.php') ?>?id=<?= $r['id_receta'] ?>">Ver</a>
                             </div>
                         </div>
                     </article>

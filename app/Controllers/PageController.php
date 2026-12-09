@@ -1,13 +1,13 @@
 <?php
 /**
  * app/Controllers/PageController.php
- * Páginas informativas y de contenido: manual, anexos, video y 404.
+ * Páginas públicas informativas y documentación.
  */
 final class PageController extends Controller
 {
     public function manual(): void
     {
-        requerirLogin();
+        Auth::requireLogin();
         $this->render('pages/manual', [], [
             'titulo'  => 'Manual de Usuario',
             'estilos' => ['public/css/manual.css'],
@@ -16,19 +16,19 @@ final class PageController extends Controller
 
     public function anexos(): void
     {
-        requerirLogin();
-        $this->render('pages/anexos', [], ['titulo' => 'Anexos y Documentación']);
+        Auth::requireLogin();
+        $this->render('pages/anexos', [], ['titulo' => 'Anexos']);
     }
 
     public function video(): void
     {
-        requerirLogin();
+        Auth::requireLogin();
         $this->render('pages/video', [], ['titulo' => 'Video de Presentación']);
     }
 
     public function notFound(): void
     {
-        // No se exige login estricto por si la sesión expiró.
-        $this->render('pages/404', [], ['titulo' => 'Página no encontrada']);
+        http_response_code(404);
+        $this->render('pages/404', [], ['titulo' => '404 - Página no encontrada']);
     }
 }

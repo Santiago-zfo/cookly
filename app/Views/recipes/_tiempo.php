@@ -5,8 +5,8 @@
  */
 $tiempoCantidad = $tiempoCantidad ?? 1;
 $tiempoUnidad   = $tiempoUnidad ?? 'minuto';
-$tiempoMinutos  = $tiempoMinutos ?? convertir_tiempo_preparacion($tiempoCantidad, $tiempoUnidad) ?? 1;
-$unidadesTiempo = unidades_tiempo_preparacion();
+$tiempoMinutos  = $tiempoMinutos ?? Recipe::convertTimeToMinutes($tiempoCantidad, $tiempoUnidad) ?? 1;
+$unidadesTiempo = Recipe::timeUnits();
 $singulares     = ['minuto' => 'minuto', 'hora' => 'hora', 'dia' => 'día', 'semana' => 'semana'];
 $etiquetaUnidad = $singulares[$tiempoUnidad] ?? strtolower($unidadesTiempo[$tiempoUnidad]['label'] ?? 'minuto');
 ?>

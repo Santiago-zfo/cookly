@@ -8,7 +8,7 @@
     </p>
     
     <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
-        <a href="<?= cookly_page('index.php') ?>" class="submit-btn">Volver al inicio</a>
-        <a href="<?= cookly_page('recetas.php') ?>" class="secondary" style="text-decoration: none;">Explorar recetas</a>
+        <a href="<?= Path::page('index.php') ?>" class="submit-btn">Volver al inicio</a>
+        <a href="<?= Path::page('recetas.php') ?>" class="secondary" style="text-decoration: none;">Explorar recetas</a>
     </div>
 </section>

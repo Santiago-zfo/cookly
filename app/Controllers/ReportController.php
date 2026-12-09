@@ -1,36 +1,37 @@
 <?php
 /**
  * app/Controllers/ReportController.php
- * Reportes estadísticos y exportación a Excel.
  */
 final class ReportController extends Controller
 {
-    /** reportes.php */
+    private Recipe $recipes;
+
+    public function __construct()
+    {
+        parent::__construct();
+        $this->recipes = new Recipe();
+    }
+
     public function index(): void
     {
-        requerirLogin();
-
+        Auth::requireLogin();
         $this->render('reports/index', [
-            'stats'    => obtener_estadisticas_generales(),
-            'es_admin' => esAdmin(),
+            'stats'    => $this->recipes->generalStats(),
+            'es_admin' => Auth::isAdmin(),
         ], [
             'titulo'  => 'Reportes y Estadísticas',
             'estilos' => ['public/css/reportes.css'],
         ]);
     }
 
-    /** exportar_excel.php — descarga directa, sin layout HTML. */
     public function excel(): void
     {
-        requerirAdmin();
-
-        $stats = obtener_estadisticas_generales();
-
+        Auth::requireAdmin();
+        $stats = $this->recipes->generalStats();
         header("Content-Type: application/vnd.ms-excel; charset=utf-8");
         header("Content-Disposition: attachment; filename=Reporte_Cookly_" . date('Y-m-d') . ".xls");
         header("Pragma: no-cache");
         header("Expires: 0");
-
         $this->view->partial('reports/excel', ['stats' => $stats]);
     }
 }

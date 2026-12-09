@@ -15,9 +15,9 @@
         Puedes subir tu video a la carpeta public/ y llamarlo 'presentacion.mp4'.
         -->
         <video 
-            src="<?= cookly_asset('video.mp4') ?>" 
+            src="<?= Path::asset('video.mp4') ?>" 
             controls 
-            poster="<?= cookly_asset('IMG/logo.png') ?>" 
+            poster="<?= Path::asset('IMG/logo.png') ?>" 
             style="width: 100%; display: block; max-height: 500px; object-fit: cover;">
             Tu navegador no soporta la etiqueta de video.
         </video>

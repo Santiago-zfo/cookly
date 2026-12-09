@@ -2,7 +2,7 @@
 <section class="panel">
     <div class="section-heading">
         <h2>📋 Registro del Sistema (Logs)</h2>
-        <a href="<?= cookly_page('admin.php') ?>" class="logout-btn">← Volver al Admin</a>
+        <a href="<?= Path::page('admin.php') ?>" class="logout-btn">← Volver al Admin</a>
     </div>
 
     <?php if (empty($logs)): ?>

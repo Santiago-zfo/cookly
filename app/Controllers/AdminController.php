@@ -2,14 +2,20 @@
 /**
  * app/Controllers/AdminController.php
  * Panel de administración y edición administrativa de recetas.
- * La lógica de ca_* permanece intacta en AdminGestionModel.
  */
 final class AdminController extends Controller
 {
-    /** admin.php */
+    private AdminRecipeService $admin;
+
+    public function __construct()
+    {
+        parent::__construct();
+        $this->admin = new AdminRecipeService();
+    }
+
     public function index(): void
     {
-        requerirAdmin();
+        Auth::requireAdmin();
 
         if (!in_array($_SERVER['REQUEST_METHOD'], ['GET', 'POST'], true)) {
             http_response_code(405);
@@ -17,26 +23,26 @@ final class AdminController extends Controller
             exit('Método no permitido.');
         }
 
-        $filtros = ca_filters($_SERVER['REQUEST_METHOD'] === 'POST' ? $_POST : $_GET);
+        $filtros = AdminRecipeService::filters($_SERVER['REQUEST_METHOD'] === 'POST' ? $_POST : $_GET);
         $error = '';
         $confirmacion = null;
-        $flash = ca_take_flash();
+        $flash = AdminRecipeService::takeFlash();
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             try {
-                ca_check_token($_POST['_csrf'] ?? null);
-                $id = ca_id($_POST['id_receta'] ?? 0);
-                $accion = ca_string($_POST['accion'] ?? '');
+                AdminRecipeService::checkToken($_POST['_csrf'] ?? null);
+                $id = AdminRecipeService::id($_POST['id_receta'] ?? 0);
+                $accion = AdminRecipeService::str($_POST['accion'] ?? '');
                 if ($accion === 'estado') {
-                    ca_change_state($id, ca_string($_POST['nuevo_estado'] ?? ''), ca_string($_POST['version'] ?? ''));
-                    ca_flash('El estado de la receta se actualizó correctamente.');
-                    $this->redirect(ca_url($filtros), 303);
+                    $this->admin->changeState($id, AdminRecipeService::str($_POST['nuevo_estado'] ?? ''), AdminRecipeService::str($_POST['version'] ?? ''));
+                    AdminRecipeService::flash('El estado de la receta se actualizó correctamente.');
+                    $this->redirect(AdminRecipeService::url($filtros), 303);
                 } elseif ($accion === 'solicitar_eliminacion') {
-                    $confirmacion = ca_prepare_delete($id);
+                    $confirmacion = $this->admin->prepareDelete($id);
                 } elseif ($accion === 'eliminar') {
-                    ca_delete($id, ca_string($_POST['confirmacion'] ?? ''));
-                    ca_flash('La receta se eliminó correctamente.');
-                    $this->redirect(ca_url($filtros), 303);
+                    $this->admin->delete($id, AdminRecipeService::str($_POST['confirmacion'] ?? ''));
+                    AdminRecipeService::flash('La receta se eliminó correctamente.');
+                    $this->redirect(AdminRecipeService::url($filtros), 303);
                 } else {
                     throw new InvalidArgumentException('La acción no es válida.');
                 }
@@ -53,9 +59,9 @@ final class AdminController extends Controller
             }
         }
 
-        $stats = ca_statistics();
-        $catalogos = ca_catalogs();
-        $listado = ca_listing($filtros);
+        $stats = $this->admin->statistics();
+        $catalogos = $this->admin->catalogs();
+        $listado = $this->admin->listing($filtros);
         $filtros = $listado['filtros'];
 
         $this->render('admin/index', [
@@ -74,10 +80,9 @@ final class AdminController extends Controller
         ]);
     }
 
-    /** admin_receta_editar.php */
     public function editarReceta(): void
     {
-        requerirAdmin();
+        Auth::requireAdmin();
 
         if (!in_array($_SERVER['REQUEST_METHOD'], ['GET', 'POST'], true)) {
             http_response_code(405);
@@ -85,8 +90,8 @@ final class AdminController extends Controller
             exit('Método no permitido.');
         }
 
-        $id = ca_id($_GET['id'] ?? 0);
-        $receta = ca_recipe($id);
+        $id = AdminRecipeService::id($_GET['id'] ?? 0);
+        $receta = $this->admin->recipe($id);
         if (!$receta) {
             http_response_code(404);
             $this->render('admin/no_disponible', [], [
@@ -97,32 +102,32 @@ final class AdminController extends Controller
             return;
         }
 
-        $ingredientes = ca_ingredients($id);
+        $ingredientes = $this->admin->ingredients($id);
         $form = $receta;
         $formIngs = $ingredientes;
-        $version = ca_signature($receta, $ingredientes);
+        $version = AdminRecipeService::signature($receta, $ingredientes);
         $error = '';
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             foreach (['titulo', 'descripcion', 'instrucciones', 'dificultad', 'estado', 'imagen_url', 'id_categoria', 'tiempo_preparacion', 'porciones'] as $k) {
-                $form[$k] = ca_string($_POST[$k] ?? '');
+                $form[$k] = AdminRecipeService::str($_POST[$k] ?? '');
             }
-            $version = ca_string($_POST['version'] ?? '');
+            $version = AdminRecipeService::str($_POST['version'] ?? '');
             if (is_array($_POST['ing_nombre'] ?? null) && count($_POST['ing_nombre']) <= 100) {
                 $formIngs = [];
                 foreach ($_POST['ing_nombre'] as $k => $name) {
                     $formIngs[] = [
-                        'nombre'        => ca_string($name),
-                        'cantidad'      => ca_string($_POST['ing_cantidad'][$k] ?? ''),
-                        'unidad_medida' => ca_string($_POST['ing_unidad'][$k] ?? 'gramos')
+                        'nombre'        => AdminRecipeService::str($name),
+                        'cantidad'      => AdminRecipeService::str($_POST['ing_cantidad'][$k] ?? ''),
+                        'unidad_medida' => AdminRecipeService::str($_POST['ing_unidad'][$k] ?? 'gramos')
                     ];
                 }
             }
             try {
-                ca_check_token($_POST['_csrf'] ?? null);
-                $data = ca_validate_recipe($_POST);
-                ca_save_recipe($id, $data, $version, $_FILES);
-                ca_flash('La receta se actualizó correctamente. Se conservó su autor y se aplicó el estado seleccionado.');
+                AdminRecipeService::checkToken($_POST['_csrf'] ?? null);
+                $data = $this->admin->validateRecipe($_POST);
+                $this->admin->saveRecipe($id, $data, $version, $_FILES);
+                AdminRecipeService::flash('La receta se actualizó correctamente. Se conservó su autor y se aplicó el estado seleccionado.');
                 $this->redirect($this->pagina('admin.php'), 303);
             } catch (DomainException $e) {
                 http_response_code(403);
@@ -144,7 +149,7 @@ final class AdminController extends Controller
             'formIngs'    => $formIngs,
             'version'     => $version,
             'error'       => $error,
-            'catalogos'   => ca_catalogs(),
+            'catalogos'   => $this->admin->catalogs(),
         ], [
             'titulo'  => 'Editar receta como administrador',
             'estilos' => ['public/css/admin.css'],

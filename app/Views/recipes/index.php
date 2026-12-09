@@ -1,7 +1,7 @@
 <section class="panel">
     <div class="section-heading">
         <h2>Mis recetas</h2>
-        <a class="submit-btn" href="<?= cookly_page('receta_crear.php') ?>">+ Nueva receta</a>
+        <a class="submit-btn" href="<?= Path::page('receta_crear.php') ?>">+ Nueva receta</a>
     </div>
 
     <?php if (empty($mis_recetas)): ?>
@@ -12,7 +12,7 @@
                 <article class="recipe-card">
                     <div class="recipe-image-wrap">
                         <?php if (!empty($r['imagen_url'])): ?>
-                            <img src="<?= htmlspecialchars(cookly_media_url($r['imagen_url'])) ?>" alt="Imagen">
+                            <img src="<?= htmlspecialchars(Path::media($r['imagen_url'])) ?>" alt="Imagen">
                         <?php else: ?>
                             🍲
                         <?php endif; ?>
@@ -27,11 +27,11 @@
                         <h4><?= htmlspecialchars($r['titulo']) ?></h4>
                         <p><?= htmlspecialchars(mb_strimwidth($r['descripcion'] ?? '', 0, 80, '…')) ?></p>
                         <div class="acciones">
-                            <a href="<?= cookly_page('receta_detalle.php') ?>?id=<?= $r['id_receta'] ?>">Ver</a>
-                            <a href="<?= cookly_page('receta_editar.php') ?>?id=<?= $r['id_receta'] ?>">Editar</a>
-                            <form method="POST" action="<?= cookly_page('receta_eliminar.php') ?>" class="accion-eliminar-form"
+                            <a href="<?= Path::page('receta_detalle.php') ?>?id=<?= $r['id_receta'] ?>">Ver</a>
+                            <a href="<?= Path::page('receta_editar.php') ?>?id=<?= $r['id_receta'] ?>">Editar</a>
+                            <form method="POST" action="<?= Path::page('receta_eliminar.php') ?>" class="accion-eliminar-form"
                                   data-confirm="¿Eliminar esta receta? Esta acción no se puede deshacer.">
-                                <?= csrf_field() ?>
+                                <?= Security::csrfField() ?>
                                 <input type="hidden" name="id" value="<?= (int) $r['id_receta'] ?>">
                                 <button type="submit" class="accion-eliminar">Eliminar</button>
                             </form>

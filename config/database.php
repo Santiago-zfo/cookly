@@ -1,23 +1,38 @@
 <?php
-// config/database.php
-require_once __DIR__ . '/../app/Core/auth.php';
+/**
+ * config/database.php
+ * Conexión a la base de datos encapsulada en una clase.
+ */
+final class Database
+{
+    private static ?PDO $connection = null;
 
-$host = 'localhost';
-$dbname = 'cookly';
-$user = 'root';
-$pass = '';
-$charset = 'utf8mb4';
+    public static function connection(): PDO
+    {
+        if (self::$connection instanceof PDO) {
+            return self::$connection;
+        }
 
-$dsn = "mysql:host=$host;dbname=$dbname;charset=$charset";
-$options = [
-    PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
-    PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-    PDO::ATTR_EMULATE_PREPARES   => false,
-];
+        $host = 'localhost';
+        $dbname = 'cookly';
+        $user = 'root';
+        $pass = '';
+        $charset = 'utf8mb4';
 
-try {
-    $pdo = new PDO($dsn, $user, $pass, $options);
-} catch (PDOException $e) {
-    registrar_log("Fallo de conexión a la BD: " . $e->getMessage(), 'CRITICAL');
-    die('Error de conexión a la base de datos. Por favor, contacta al administrador.');
+        $dsn = "mysql:host=$host;dbname=$dbname;charset=$charset";
+        $options = [
+            PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+            PDO::ATTR_EMULATE_PREPARES   => false,
+        ];
+
+        try {
+            self::$connection = new PDO($dsn, $user, $pass, $options);
+        } catch (PDOException $e) {
+            error_log('[Cookly] Fallo de conexión a la BD: ' . $e->getMessage());
+            die('Error de conexión a la base de datos. Por favor, contacta al administrador.');
+        }
+
+        return self::$connection;
+    }
 }
