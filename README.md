@@ -313,6 +313,8 @@ Los documentos PDF están disponibles desde la sección **Anexos** dentro de la 
 
 Las convenciones de nombres, arquitectura, seguridad y cambios se documentan en [ESTANDAR.md](ESTANDAR.md).
 
+Las medidas implementadas y pendientes de seguridad se describen en [SECURITY.md](SECURITY.md).
+
 ## Validación rápida
 
 Desde PowerShell, con la ruta de PHP de Laragon:
