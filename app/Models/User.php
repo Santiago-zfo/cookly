@@ -2,14 +2,8 @@
 /**
  * app/Models/User.php
  */
-final class User
+final class User extends PdoRepository implements UserRepositoryInterface
 {
-    private PDO $pdo;
-
-    public function __construct(?PDO $pdo = null)
-    {
-        $this->pdo = $pdo ?? Database::connection();
-    }
 
     public function create(string $nombre, string $correo, string $password): bool
     {

@@ -2,14 +2,8 @@
 /**
  * app/Models/Recipe.php
  */
-final class Recipe
+final class Recipe extends PdoRepository implements RecipeRepositoryInterface
 {
-    private PDO $pdo;
-
-    public function __construct(?PDO $pdo = null)
-    {
-        $this->pdo = $pdo ?? Database::connection();
-    }
 
     public function categories(): array
     {

@@ -4,12 +4,12 @@
  */
 final class ProfileController extends Controller
 {
-    private User $users;
+    private UserRepositoryInterface $users;
 
-    public function __construct()
+    public function __construct(?UserRepositoryInterface $users = null)
     {
         parent::__construct();
-        $this->users = new User();
+        $this->users = $users ?? new User();
     }
 
     public function index(): void

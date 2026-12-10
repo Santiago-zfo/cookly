@@ -5,12 +5,12 @@
  */
 final class AdminController extends Controller
 {
-    private AdminRecipeService $admin;
+    private AdminRecipeServiceInterface $admin;
 
-    public function __construct()
+    public function __construct(?AdminRecipeServiceInterface $admin = null)
     {
         parent::__construct();
-        $this->admin = new AdminRecipeService();
+        $this->admin = $admin ?? new AdminRecipeService();
     }
 
     public function index(): void

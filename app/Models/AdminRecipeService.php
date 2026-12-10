@@ -3,14 +3,8 @@
  * app/Models/AdminRecipeService.php
  * Servicio OOP para la administración de recetas.
  */
-final class AdminRecipeService
+final class AdminRecipeService extends PdoRepository implements AdminRecipeServiceInterface
 {
-    private PDO $pdo;
-
-    public function __construct(?PDO $pdo = null)
-    {
-        $this->pdo = $pdo ?? Database::connection();
-    }
 
     public static function e($value): string { return htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8'); }
     public static function str($value): string { return is_string($value) ? trim($value) : ''; }
