@@ -311,6 +311,8 @@ No es necesario modificar manualmente rutas individuales al cambiar entre estos 
 
 Los documentos PDF están disponibles desde la sección **Anexos** dentro de la aplicación.
 
+Las convenciones de nombres, arquitectura, seguridad y cambios se documentan en [ESTANDAR.md](ESTANDAR.md).
+
 ## Validación rápida
 
 Desde PowerShell, con la ruta de PHP de Laragon:
