@@ -5,12 +5,12 @@
 final class RecipeController extends Controller
 {
     private const ERROR_CSRF = 'La sesión ha caducado o el formulario no es válido. Recarga la página e inténtalo de nuevo.';
-    private Recipe $recipes;
+    private RecipeRepositoryInterface $recipes;
 
-    public function __construct()
+    public function __construct(?RecipeRepositoryInterface $recipes = null)
     {
         parent::__construct();
-        $this->recipes = new Recipe();
+        $this->recipes = $recipes ?? new Recipe();
     }
 
     public function index(): void

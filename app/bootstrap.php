@@ -16,6 +16,10 @@ require_once __DIR__ . '/Core/Controller.php';
 Security::startSession();
 
 // Modelos (acceso a datos y lógica de negocio).
+require_once __DIR__ . '/Models/PdoRepository.php';
+require_once __DIR__ . '/Models/RecipeRepositoryInterface.php';
+require_once __DIR__ . '/Models/UserRepositoryInterface.php';
+require_once __DIR__ . '/Models/AdminRecipeServiceInterface.php';
 require_once __DIR__ . '/Models/Recipe.php';
 require_once __DIR__ . '/Models/User.php';
 require_once __DIR__ . '/Models/AdminRecipeService.php';

@@ -4,12 +4,12 @@
  */
 final class ReportController extends Controller
 {
-    private Recipe $recipes;
+    private RecipeRepositoryInterface $recipes;
 
-    public function __construct()
+    public function __construct(?RecipeRepositoryInterface $recipes = null)
     {
         parent::__construct();
-        $this->recipes = new Recipe();
+        $this->recipes = $recipes ?? new Recipe();
     }
 
     public function index(): void
