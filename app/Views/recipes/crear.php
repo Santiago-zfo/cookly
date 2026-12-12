@@ -1,12 +1,12 @@
 <section class="panel">
-    <div class="section-heading"><h2>Nueva receta</h2><a href="<?= cookly_page('index.php') ?>" class="logout-btn">×</a></div>
+    <div class="section-heading"><h2>Nueva receta</h2><a href="<?= Path::page('index.php') ?>" class="logout-btn">×</a></div>
     
     <?php if ($error): ?>
         <div class="estado error"><?= htmlspecialchars($error) ?></div>
     <?php endif; ?>
     
     <form method="POST" enctype="multipart/form-data">
-        <?= csrf_field() ?>
+        <?= Security::csrfField() ?>
         <div class="form-grid">
             <label class="full-width">Título
                 <input type="text" name="titulo" required>
@@ -20,9 +20,7 @@
                 </select>
             </label>
             
-            <label>Tiempo (min)
-                <input type="number" name="tiempo_preparacion" min="1" required>
-            </label>
+            <?php require __DIR__ . '/_tiempo.php'; ?>
             
             <label>Dificultad
                 <select name="dificultad">

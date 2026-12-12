@@ -71,7 +71,7 @@
                 </div>
 
                 <figure class="mu-imagen">
-                    <img src="<?= cookly_asset('IMG/manual/mis-recetas.jpg') ?>"
+                    <img src="<?= Path::asset('IMG/manual/mis-recetas.jpg') ?>"
                          alt="Pantalla Mis recetas con varias recetas publicadas" width="1440" height="900" loading="lazy">
                     <figcaption>Así se ve la pantalla <strong>Mis recetas</strong> cuando ya has publicado algunas recetas.</figcaption>
                 </figure>
@@ -109,7 +109,7 @@
                 </div>
 
                 <figure class="mu-imagen">
-                    <img src="<?= cookly_asset('IMG/manual/registro.jpg') ?>"
+                    <img src="<?= Path::asset('IMG/manual/registro.jpg') ?>"
                          alt="Pantalla para crear una cuenta en Cookly" width="1440" height="900" loading="lazy">
                     <figcaption>Pantalla de registro: completa los campos y acepta los términos para continuar.</figcaption>
                 </figure>
@@ -136,7 +136,7 @@
                 </p>
 
                 <figure class="mu-imagen">
-                    <img src="<?= cookly_asset('IMG/manual/acceso.jpg') ?>"
+                    <img src="<?= Path::asset('IMG/manual/acceso.jpg') ?>"
                          alt="Pantalla de inicio de sesión de Cookly" width="1440" height="900" loading="lazy">
                     <figcaption>Pantalla de acceso: escribe tu correo y contraseña y pulsa el botón principal.</figcaption>
                 </figure>
@@ -153,7 +153,10 @@
                 <ol class="mu-pasos">
                     <li><strong>Título:</strong> escribe el nombre del plato, por ejemplo «Arroz con pollo».</li>
                     <li><strong>Categoría:</strong> elige la opción que mejor encaje, como Desayunos o Postres.</li>
-                    <li><strong>Tiempo (min):</strong> escribe cuántos minutos tarda en prepararse. Debe ser al menos 1.</li>
+                    <li><strong>Tiempo de preparación:</strong> escribe la cantidad y elige la unidad: <strong>Minutos</strong>,
+                        <strong>Horas</strong>, <strong>Días</strong> o <strong>Semanas</strong>. En cuanto elijas la unidad,
+                        verás al lado del campo el equivalente en minutos, sin tener que guardar. Por ejemplo, si escribes
+                        2 y eliges <strong>Horas</strong>, aparecerá «2 horas = 120 minutos».</li>
                     <li><strong>Dificultad:</strong> elige Fácil, Media o Difícil.</li>
                     <li><strong>Porciones:</strong> indica para cuántas personas es la receta.</li>
                     <li><strong>Imagen:</strong> puedes elegir una foto desde tu equipo o pegar un enlace a una imagen.
@@ -188,9 +191,9 @@
                 </div>
 
                 <figure class="mu-imagen">
-                    <img src="<?= cookly_asset('IMG/manual/nueva-receta.jpg') ?>"
+                    <img src="<?= Path::asset('IMG/manual/nueva-receta.jpg') ?>"
                          alt="Pantalla para crear una receta nueva" width="1440" height="900" loading="lazy">
-                    <figcaption>Pantalla de nueva receta: rellena los datos, añade ingredientes y pulsa Guardar.</figcaption>
+                    <figcaption>Pantalla de nueva receta: elige la unidad del tiempo, rellena los datos, añade ingredientes y pulsa Guardar.</figcaption>
                 </figure>
             </section>
 
@@ -206,7 +209,7 @@
                         todos, la etiqueta de revisión.</li>
                     <li>El <strong>título</strong> del plato.</li>
                     <li>La <strong>foto</strong>, si la receta la tiene.</li>
-                    <li>El nombre de quien la publicó, los <strong>minutos</strong> y las <strong>porciones</strong>.</li>
+                    <li>El nombre de quien la publicó, el <strong>tiempo en minutos</strong> y las <strong>porciones</strong>.</li>
                     <li>La <strong>descripción</strong>.</li>
                     <li>La lista de <strong>Ingredientes</strong> con sus cantidades.</li>
                     <li>La <strong>Preparación</strong>, con los pasos tal como los escribió la persona autora.</li>
@@ -214,7 +217,7 @@
                 <p>Para volver a la lista anterior, pulsa <strong>← Volver</strong>.</p>
 
                 <figure class="mu-imagen">
-                    <img src="<?= cookly_asset('IMG/manual/detalle-receta.jpg') ?>"
+                    <img src="<?= Path::asset('IMG/manual/detalle-receta.jpg') ?>"
                          alt="Pantalla con el detalle de una receta" width="1440" height="900" loading="lazy">
                     <figcaption>Detalle de una receta: ingredientes a la izquierda y preparación a la derecha.</figcaption>
                 </figure>
@@ -243,7 +246,7 @@
                 </div>
 
                 <figure class="mu-imagen">
-                    <img src="<?= cookly_asset('IMG/manual/editar-receta.jpg') ?>"
+                    <img src="<?= Path::asset('IMG/manual/editar-receta.jpg') ?>"
                          alt="Pantalla de edición de una receta" width="1440" height="900" loading="lazy">
                     <figcaption>Pantalla de edición: los datos de la receta aparecen ya rellenos.</figcaption>
                 </figure>
@@ -295,7 +298,7 @@
                 </div>
 
                 <figure class="mu-imagen">
-                    <img src="<?= cookly_asset('IMG/manual/explorar.jpg') ?>"
+                    <img src="<?= Path::asset('IMG/manual/explorar.jpg') ?>"
                          alt="Galería de recetas con el buscador arriba" width="1440" height="900" loading="lazy">
                     <figcaption>Galería de recetas: escribe en el buscador superior para filtrar las tarjetas.</figcaption>
                 </figure>
@@ -347,7 +350,7 @@
                 </div>
 
                 <figure class="mu-imagen">
-                    <img src="<?= cookly_asset('IMG/manual/mi-perfil.jpg') ?>"
+                    <img src="<?= Path::asset('IMG/manual/mi-perfil.jpg') ?>"
                          alt="Pantalla Mi perfil con datos personales, seguridad y zona de peligro" width="1440" height="900" loading="lazy">
                     <figcaption>Tu perfil: datos personales a la izquierda y opciones de seguridad a la derecha.</figcaption>
                 </figure>

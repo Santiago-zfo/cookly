@@ -93,6 +93,89 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    /* 2b. Tiempo de preparación: conversión en vivo a minutos */
+    const tiempoCantidad = document.getElementById('tiempo_cantidad');
+    const tiempoUnidad = document.getElementById('tiempo_unidad');
+    const tiempoOculto = document.getElementById('tiempo_preparacion');
+
+    if (tiempoCantidad && tiempoUnidad && tiempoOculto) {
+        const equivalente = document.getElementById('tiempo_equivalente');
+        const textoEquivalente = document.getElementById('tiempo_equivalente_texto');
+        const numeroMinutos = document.getElementById('tiempo_minutos');
+        const sufijoMinutos = document.getElementById('tiempo_equivalente_sufijo');
+        const formatoMinutos = new Intl.NumberFormat('es-ES');
+        const formatoCantidad = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 2 });
+
+        function datosUnidad() {
+            const opcion = tiempoUnidad.selectedOptions[0];
+            return {
+                factor: Number(opcion ? opcion.dataset.factor : 0),
+                singular: opcion ? (opcion.dataset.singular || opcion.textContent.trim().toLowerCase()) : '',
+                plural: opcion ? opcion.textContent.trim().toLowerCase() : '',
+                esMinuto: tiempoUnidad.value === 'minuto'
+            };
+        }
+
+        function cantidadElegida() {
+            const cantidad = Number(String(tiempoCantidad.value).trim().replace(',', '.'));
+            return Number.isFinite(cantidad) && cantidad > 0 ? cantidad : null;
+        }
+
+        function minutosElegidos() {
+            const cantidad = cantidadElegida();
+            if (cantidad === null) return null;
+
+            const unidad = datosUnidad();
+            if (!Number.isFinite(unidad.factor) || unidad.factor <= 0) return null;
+
+            const minutos = Math.round(cantidad * unidad.factor);
+            if (minutos <= 0 || minutos > 525600) return null;
+            return minutos;
+        }
+
+        function actualizarEquivalente() {
+            const minutos = minutosElegidos();
+            const unidad = datosUnidad();
+
+            if (minutos === null) {
+                tiempoOculto.value = '';
+                equivalente.classList.add('is-invalido');
+                textoEquivalente.textContent = 'Tiempo no válido';
+                numeroMinutos.textContent = '';
+                sufijoMinutos.textContent = '';
+                return;
+            }
+
+            tiempoOculto.value = String(minutos);
+            equivalente.classList.remove('is-invalido');
+            numeroMinutos.textContent = formatoMinutos.format(minutos);
+
+            if (unidad.esMinuto) {
+                textoEquivalente.textContent = 'Equivale a';
+                sufijoMinutos.textContent = minutos === 1 ? 'minuto' : 'minutos';
+            } else {
+                const cantidad = cantidadElegida();
+                const etiqueta = cantidad === 1 ? unidad.singular : unidad.plural;
+                textoEquivalente.textContent = formatoCantidad.format(cantidad) + ' ' + etiqueta + ' =';
+                sufijoMinutos.textContent = 'minutos';
+            }
+        }
+
+        tiempoCantidad.addEventListener('input', actualizarEquivalente);
+        tiempoUnidad.addEventListener('change', actualizarEquivalente);
+        tiempoUnidad.addEventListener('input', actualizarEquivalente);
+
+        tiempoCantidad.form.addEventListener('submit', function(e) {
+            if (minutosElegidos() === null) {
+                e.preventDefault();
+                actualizarEquivalente();
+                tiempoCantidad.focus();
+            }
+        });
+
+        actualizarEquivalente();
+    }
+
     /* 3. Animación en cascada para las tarjetas de recetas */
     const cards = document.querySelectorAll('.recipe-card');
     cards.forEach((card, index) => {
@@ -102,7 +185,8 @@ document.addEventListener('DOMContentLoaded', () => {
     /* 4. Loader en formularios */
     const recipeForms = document.querySelectorAll('form[enctype="multipart/form-data"]');
     recipeForms.forEach(form => {
-        form.addEventListener('submit', function() {
+        form.addEventListener('submit', function(e) {
+            if (e.defaultPrevented) return;
             const submitBtn = this.querySelector('button[type="submit"]');
             if (submitBtn) {
                 submitBtn.innerHTML = '<span class="spinner"></span> Guardando...';

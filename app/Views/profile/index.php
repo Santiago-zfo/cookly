@@ -22,7 +22,7 @@ $rol    = (string) ($perfil['rol'] ?? 'usuario');
 $esAdmin = $rol === 'admin';
 
 $avatarUrl = trim((string) ($perfil['avatar_url'] ?? ''));
-$avatarSrc = $avatarUrl !== '' ? cookly_media_url($avatarUrl) : '';
+$avatarSrc = $avatarUrl !== '' ? Path::media($avatarUrl) : '';
 
 $partes = preg_split('/\s+/u', $nombre, -1, PREG_SPLIT_NO_EMPTY) ?: ['C'];
 $iniciales = '';
@@ -66,8 +66,8 @@ $largoBio     = function_exists('mb_strlen') ? mb_strlen($bio) : strlen($bio);
             </div>
         </div>
         <div class="pf-hero-actions">
-            <a class="pf-btn pf-btn-outline" href="<?= cookly_page('index.php') ?>"><?= $icono('book') ?>Mis recetas</a>
-            <a class="pf-btn pf-btn-primary" href="<?= cookly_page('receta_crear.php') ?>"><?= $icono('plus') ?>Nueva receta</a>
+            <a class="pf-btn pf-btn-outline" href="<?= Path::page('index.php') ?>"><?= $icono('book') ?>Mis recetas</a>
+            <a class="pf-btn pf-btn-primary" href="<?= Path::page('receta_crear.php') ?>"><?= $icono('plus') ?>Nueva receta</a>
         </div>
     </header>
 
@@ -104,7 +104,7 @@ $largoBio     = function_exists('mb_strlen') ? mb_strlen($bio) : strlen($bio);
                 <strong>Todavía no has publicado ninguna receta.</strong>
                 <p>Comparte tu primera preparación y empieza a aparecer en los reportes de la comunidad.</p>
             </div>
-            <a class="pf-btn pf-btn-primary" href="<?= cookly_page('receta_crear.php') ?>"><?= $icono('plus') ?>Crear mi primera receta</a>
+            <a class="pf-btn pf-btn-primary" href="<?= Path::page('receta_crear.php') ?>"><?= $icono('plus') ?>Crear mi primera receta</a>
         </div>
     <?php endif; ?>
 
@@ -118,7 +118,7 @@ $largoBio     = function_exists('mb_strlen') ? mb_strlen($bio) : strlen($bio);
             </div>
 
             <form method="POST" enctype="multipart/form-data" class="pf-form" id="form-perfil">
-                <?= csrf_field() ?>
+                <?= Security::csrfField() ?>
                 <input type="hidden" name="accion" value="perfil">
 
                 <div class="pf-grid-2">
@@ -188,7 +188,7 @@ $largoBio     = function_exists('mb_strlen') ? mb_strlen($bio) : strlen($bio);
                 </div>
 
                 <form method="POST" class="pf-form" id="form-password">
-                    <?= csrf_field() ?>
+                    <?= Security::csrfField() ?>
                     <input type="hidden" name="accion" value="password">
 
                     <label class="pf-field">
@@ -251,7 +251,7 @@ $largoBio     = function_exists('mb_strlen') ? mb_strlen($bio) : strlen($bio);
                 <button type="button" class="pf-danger-btn" id="pf-delete-open">Eliminar mi cuenta</button>
 
                 <form method="POST" id="form-eliminar-cuenta" hidden>
-                    <?= csrf_field() ?>
+                    <?= Security::csrfField() ?>
                     <input type="hidden" name="accion" value="eliminar_cuenta">
                 </form>
             </section>
