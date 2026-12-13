@@ -1,7 +1,7 @@
 /* ============================================================
    public/CSS/main.css - MODERN ORGANIC THEME
    Colores: Fondo crema, Verde Esmeralda y textos oscuros.
-   Barra de navegación fija en la parte superior.
+   Barra de navegaciÃģn fija en la parte superior.
    ============================================================ */
 
 :root {
@@ -60,6 +60,7 @@ a:hover { color: var(--primary-hover); }
 
 /* ---------- Layout ---------- */
 .page-shell {
+    width: 100%;
     max-width: 1240px;
     margin: 0 auto;
     /* El padding-top empuja el contenido hacia abajo para que la barra fija no lo tape */
@@ -188,7 +189,7 @@ a:hover { color: var(--primary-hover); }
         justify-content: center;
     }
     .page-shell {
-        padding-top: 160px; /* Más espacio si la barra ocupa 2 líneas en móvil */
+        padding-top: 160px; /* MÃĄs espacio si la barra ocupa 2 lÃ­neas en mÃģvil */
     }
 }
 
@@ -283,7 +284,7 @@ button.secondary:hover {
 /* ---------- Tarjetas de Recetas ---------- */
 .recipe-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
     gap: 1.5rem;
 }
 
@@ -431,7 +432,7 @@ button.secondary:hover {
 .form-grid textarea { resize: vertical; min-height: 100px; }
 .full-width { grid-column: 1 / -1; }
 
-/* ---------- Ingredientes Dinámicos ---------- */
+/* ---------- Ingredientes DinÃĄmicos ---------- */
 .ing-row {
     display: grid;
     grid-template-columns: 2fr 1fr 1.2fr auto;
